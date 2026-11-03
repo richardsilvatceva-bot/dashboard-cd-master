@@ -3423,24 +3423,34 @@
                     "C": 12,
                     "L": 63
                 }
+            },
+            {
+                "data": "2026-11-03",
+                "total": 20,
+                "curvas": {
+                    "A": 5,
+                    "B": 2,
+                    "C": 11,
+                    "L": 2
+                }
             }
         ],
         "curvas": {
             "A": {
-                "contado": 875,
-                "pendente": 172
+                "contado": 880,
+                "pendente": 167
             },
             "B": {
-                "contado": 653,
-                "pendente": 49
+                "contado": 655,
+                "pendente": 47
             },
             "C": {
-                "contado": 1913,
-                "pendente": 275
+                "contado": 1924,
+                "pendente": 264
             },
             "L": {
-                "contado": 241,
-                "pendente": 240
+                "contado": 243,
+                "pendente": 238
             }
         },
         "comparativo": [
@@ -4223,9 +4233,114 @@
                 "data": "2026-10-29",
                 "planejado": 75,
                 "contado": 75
+            },
+            {
+                "data": "2026-11-03",
+                "planejado": 20,
+                "contado": 0
             }
         ],
         "divergencias": [
+            {
+                "data": "2026-11-03",
+                "sku": "77049",
+                "motivo": "Planejado e não contado"
+            },
+            {
+                "data": "2026-11-03",
+                "sku": "58068",
+                "motivo": "Planejado e não contado"
+            },
+            {
+                "data": "2026-11-03",
+                "sku": "50623",
+                "motivo": "Planejado e não contado"
+            },
+            {
+                "data": "2026-11-03",
+                "sku": "85124",
+                "motivo": "Planejado e não contado"
+            },
+            {
+                "data": "2026-11-03",
+                "sku": "87273",
+                "motivo": "Planejado e não contado"
+            },
+            {
+                "data": "2026-11-03",
+                "sku": "83151",
+                "motivo": "Planejado e não contado"
+            },
+            {
+                "data": "2026-11-03",
+                "sku": "53336",
+                "motivo": "Planejado e não contado"
+            },
+            {
+                "data": "2026-11-03",
+                "sku": "86180",
+                "motivo": "Planejado e não contado"
+            },
+            {
+                "data": "2026-11-03",
+                "sku": "93454",
+                "motivo": "Planejado e não contado"
+            },
+            {
+                "data": "2026-11-03",
+                "sku": "87896",
+                "motivo": "Planejado e não contado"
+            },
+            {
+                "data": "2026-11-03",
+                "sku": "89863",
+                "motivo": "Planejado e não contado"
+            },
+            {
+                "data": "2026-11-03",
+                "sku": "86990",
+                "motivo": "Planejado e não contado"
+            },
+            {
+                "data": "2026-11-03",
+                "sku": "56188",
+                "motivo": "Planejado e não contado"
+            },
+            {
+                "data": "2026-11-03",
+                "sku": "86852",
+                "motivo": "Planejado e não contado"
+            },
+            {
+                "data": "2026-11-03",
+                "sku": "76621",
+                "motivo": "Planejado e não contado"
+            },
+            {
+                "data": "2026-11-03",
+                "sku": "84881",
+                "motivo": "Planejado e não contado"
+            },
+            {
+                "data": "2026-11-03",
+                "sku": "56958",
+                "motivo": "Planejado e não contado"
+            },
+            {
+                "data": "2026-11-03",
+                "sku": "89059",
+                "motivo": "Planejado e não contado"
+            },
+            {
+                "data": "2026-11-03",
+                "sku": "93701",
+                "motivo": "Planejado e não contado"
+            },
+            {
+                "data": "2026-11-03",
+                "sku": "82962",
+                "motivo": "Planejado e não contado"
+            },
             {
                 "data": "2026-09-12",
                 "sku": "47599",
@@ -9806,14 +9921,14 @@
             },
             {
                 "data": "2026-10-22",
-                "apontamentos": 14,
+                "apontamentos": 13,
                 "encontrados": 9,
-                "repickFeito": 14,
-                "valorRepicking": 31729.739999999998,
+                "repickFeito": 13,
+                "valorRepicking": 21373.26,
                 "lancamentos": {
                     "REPICKING": {
-                        "qtd": 8,
-                        "valor": 31729.739999999998
+                        "qtd": 7,
+                        "valor": 21373.26
                     },
                     "FALTA": {
                         "qtd": 6,
@@ -9974,18 +10089,81 @@
             },
             {
                 "data": "2026-10-30",
-                "apontamentos": 2,
+                "apontamentos": 10,
                 "encontrados": 1,
-                "repickFeito": 2,
-                "valorRepicking": 0,
+                "repickFeito": 10,
+                "valorRepicking": 1836.6000000000001,
                 "lancamentos": {
                     "REPICKING": {
+                        "qtd": 3,
+                        "valor": 1836.6000000000001
+                    },
+                    "FALTA": {
+                        "qtd": 7,
+                        "valor": 21552.61
+                    },
+                    "CORTE": {
                         "qtd": 0,
                         "valor": 0
+                    }
+                }
+            },
+            {
+                "data": "2026-10-31",
+                "apontamentos": 16,
+                "encontrados": 1,
+                "repickFeito": 16,
+                "valorRepicking": 12227.32,
+                "lancamentos": {
+                    "REPICKING": {
+                        "qtd": 8,
+                        "valor": 12227.32
+                    },
+                    "FALTA": {
+                        "qtd": 8,
+                        "valor": 5508.94
+                    },
+                    "CORTE": {
+                        "qtd": 0,
+                        "valor": 0
+                    }
+                }
+            },
+            {
+                "data": "2026-11-02",
+                "apontamentos": 5,
+                "encontrados": 4,
+                "repickFeito": 5,
+                "valorRepicking": 3839.6400000000003,
+                "lancamentos": {
+                    "REPICKING": {
+                        "qtd": 3,
+                        "valor": 3839.6400000000003
                     },
                     "FALTA": {
                         "qtd": 2,
-                        "valor": 1174.3200000000002
+                        "valor": 1038.56
+                    },
+                    "CORTE": {
+                        "qtd": 0,
+                        "valor": 0
+                    }
+                }
+            },
+            {
+                "data": "2026-11-03",
+                "apontamentos": 3,
+                "encontrados": 0,
+                "repickFeito": 3,
+                "valorRepicking": 162.75,
+                "lancamentos": {
+                    "REPICKING": {
+                        "qtd": 1,
+                        "valor": 162.75
+                    },
+                    "FALTA": {
+                        "qtd": 2,
+                        "valor": 683.9200000000001
                     },
                     "CORTE": {
                         "qtd": 0,
@@ -9997,18 +10175,18 @@
         "turnos": [
             {
                 "turno": "1° TURNO",
-                "ocorrencias": 1420,
-                "itens": 241245.0
+                "ocorrencias": 1426,
+                "itens": 240623.0
             },
             {
                 "turno": "2° TURNO",
-                "ocorrencias": 1770,
-                "itens": 268983.0
+                "ocorrencias": 1782,
+                "itens": 270050.0
             },
             {
                 "turno": "3° TURNO",
-                "ocorrencias": 1650,
-                "itens": 377749.03
+                "ocorrencias": 1663,
+                "itens": 378418.03
             },
             {
                 "turno": "REWORK",
@@ -63372,7 +63550,7 @@
             {
                 "mes": "OUTUBRO",
                 "meta": 0.999,
-                "resultado": null
+                "resultado": 1.0
             },
             {
                 "mes": "NOVEMBRO",
@@ -63434,7 +63612,7 @@
             {
                 "mes": "OUTUBRO",
                 "meta": 0.995,
-                "resultado": null
+                "resultado": 0.9712622771917061
             },
             {
                 "mes": "NOVEMBRO",
