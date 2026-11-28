@@ -666,7 +666,6 @@
       const container = document.getElementById(containerId);
       if (!dados || dados.length === 0) { container.classList.add('hidden'); return; }
 
-      // Pega a meta padrão e o último mês preenchido para o cabeçalho resumo
       const metaBaseRaw = dados[0]?.meta ?? 0;
       const metaBase = (metaBaseRaw <= 1.2 && metaBaseRaw > 0) ? metaBaseRaw * 100 : metaBaseRaw;
       const preenchidos = dados.filter(d => d.resultado !== null && d.resultado !== undefined && !isNaN(d.resultado) && d.resultado !== 0);
