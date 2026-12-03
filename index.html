@@ -153,7 +153,6 @@
 
       <!-- ABA: VISÃO GERAL -->
       <div id="tab-geral" class="tab-content space-y-5">
-        <!-- Linha 1: KPIs Principais -->
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 border-t-4 border-t-[#001B3D] shadow-sm">
             <p class="text-xs font-semibold text-slate-500">Estoque Auditado</p>
@@ -173,7 +172,6 @@
           </div>
         </div>
 
-        <!-- Linha 2 -->
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 border-t-4 border-t-emerald-600 shadow-sm">
             <p class="text-xs font-semibold text-slate-500">Cíclico - Sobra (+)</p>
@@ -193,7 +191,6 @@
           </div>
         </div>
 
-        <!-- Linha 3 -->
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 border-t-4 border-t-blue-600 shadow-sm">
             <p class="text-xs font-semibold text-slate-500">PICLINHA (Valor Total)</p>
@@ -213,7 +210,6 @@
           </div>
         </div>
 
-        <!-- Linha 4: Avarias -->
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 border-t-4 border-t-orange-500 shadow-sm">
             <p class="text-xs font-semibold text-slate-500">Avarias CEVA</p>
@@ -225,7 +221,6 @@
           </div>
         </div>
 
-        <!-- ACURACIDADE DE ESTOQUE (NOVO LAYOUT LIMPO) -->
         <div id="acuracidadeSection" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hidden">
           <div class="flex items-center justify-between mb-5">
             <h2 class="text-lg font-extrabold text-[#001B3D]">Acuracidade de Estoque (Inventário Cíclico)</h2>
@@ -238,6 +233,115 @@
           <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
             <div id="acuNet" class="rounded-xl border border-slate-200 overflow-hidden bg-slate-50/50"></div>
             <div id="acuLoc" class="rounded-xl border border-slate-200 overflow-hidden bg-slate-50/50"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA: CÍCLICO (NOVO LAYOUT EXECUTIVO) -->
+      <div id="tab-ciclico" class="tab-content hidden space-y-6">
+        <!-- 6 KPIs no Topo -->
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 border-t-4 border-t-[#001B3D] shadow-sm flex flex-col justify-between">
+            <p class="text-[11px] font-semibold text-slate-500 leading-tight">Valor Contagem / Inventariado</p>
+            <h2 id="cicSomaCont" class="text-lg font-extrabold text-[#001B3D] mt-2">R$ 0,00</h2>
+            <p id="cicFisicoSub" class="text-[11px] text-slate-500 mt-1">0 peças</p>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 border-t-4 border-t-emerald-600 shadow-sm flex flex-col justify-between">
+            <p class="text-[11px] font-semibold text-slate-500 leading-tight">Acuracidade de Peças</p>
+            <h2 id="cicAcurPecas" class="text-xl font-extrabold text-emerald-600 mt-2">0,00%</h2>
+            <p id="cicPecasDivSub" class="text-[11px] text-slate-500 mt-1">0 peças com divergência</p>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 border-t-4 border-t-blue-600 shadow-sm flex flex-col justify-between">
+            <p class="text-[11px] font-semibold text-slate-500 leading-tight">% NET</p>
+            <h2 id="cicPctNet" class="text-xl font-extrabold text-blue-700 mt-2">0,00%</h2>
+            <p id="cicValNetSub" class="text-[11px] text-slate-500 mt-1">Valor NET: R$ 0,00</p>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 border-t-4 border-t-emerald-600 shadow-sm flex flex-col justify-between">
+            <p class="text-[11px] font-semibold text-slate-500 leading-tight">Acuracidade de Locações</p>
+            <h2 id="cicAcurLoc" class="text-xl font-extrabold text-emerald-600 mt-2">0,00%</h2>
+            <p id="cicLocSub" class="text-[11px] text-slate-500 mt-1">0 sem erro | 0 divergências</p>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 border-t-4 border-t-emerald-600 shadow-sm flex flex-col justify-between">
+            <p class="text-[11px] font-semibold text-slate-500 leading-tight">AJUSTE (+) Positivo (Sobras)</p>
+            <h2 id="cicAjPos" class="text-lg font-extrabold text-emerald-600 mt-2">R$ 0,00</h2>
+            <p class="text-[11px] text-slate-500 mt-1">Sobras</p>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 border-t-4 border-t-[#E30613] shadow-sm flex flex-col justify-between">
+            <p class="text-[11px] font-semibold text-slate-500 leading-tight">AJUSTE (-) Negativo (Faltas)</p>
+            <h2 id="cicAjNeg" class="text-lg font-extrabold text-[#E30613] mt-2">-R$ 0,00</h2>
+            <p class="text-[11px] text-slate-500 mt-1">Faltas</p>
+          </div>
+        </div>
+
+        <!-- 3 Painéis Centrais -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Esquerda: Acuracidade por Tipo de Locação -->
+          <div class="lg:col-span-3 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+            <h3 class="font-extrabold text-sm text-[#001B3D] mb-4">Acuracidade por Tipo de Locação</h3>
+            <div class="flex justify-between text-[11px] font-bold text-slate-500 border-b border-slate-200 pb-2 mb-3">
+              <span>Tipo</span>
+              <span>Acuracidade</span>
+            </div>
+            <div id="cicTiposContainer" class="space-y-4 flex-1"></div>
+          </div>
+
+          <!-- Centro: Gráfico de Pareto -->
+          <div class="lg:col-span-6 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col min-h-[380px]">
+            <h3 class="font-extrabold text-sm text-[#001B3D] mb-3">Gráfico de Pareto - Tratativas (Causas de Divergência)</h3>
+            <div class="relative flex-grow w-full"><canvas id="chartTratativas"></canvas></div>
+          </div>
+
+          <!-- Direita: Retrabalho & Erros -->
+          <div class="lg:col-span-3 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <h3 class="font-extrabold text-sm text-[#001B3D] mb-5">Retrabalho & Erros</h3>
+              <div class="space-y-5 text-sm text-slate-700">
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <p class="text-xs font-semibold text-slate-500">2ª Contagem</p>
+                  <p class="mt-1">
+                    <span id="cicCont2Pct" class="text-lg font-extrabold text-[#001B3D]">0,00%</span>
+                    <span id="cicCont2Qtd" class="text-xs text-slate-500 ml-1">(0 contagens)</span>
+                  </p>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <p class="text-xs font-semibold text-slate-500">3ª Contagem</p>
+                  <p class="mt-1">
+                    <span id="cicCont3Pct" class="text-lg font-extrabold text-[#001B3D]">0,00%</span>
+                    <span id="cicCont3Qtd" class="text-xs text-slate-500 ml-1">(0 contagens)</span>
+                  </p>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200">
+                  <p class="text-xs font-semibold text-rose-700">Erro de Contagem</p>
+                  <p class="mt-1">
+                    <span id="cicErroPct" class="text-lg font-extrabold text-[#E30613]">0,00%</span>
+                    <span id="cicErroQtd" class="text-xs text-rose-600 ml-1">(0 erros)</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-slate-200 flex items-center justify-between text-xs">
+              <span class="text-slate-500 font-medium">Total de Posições Auditadas</span>
+              <span id="cicTotalPosicoes" class="font-mono font-extrabold text-[#001B3D]">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Base: Top Ofensores -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm w-full">
+          <div class="p-4 bg-slate-50 border-b border-slate-200"><h3 class="text-sm font-bold text-[#001B3D]">Top Ofensores (SKUs com Maior Divergência)</h3></div>
+          <div class="overflow-y-auto max-h-64 custom-scrollbar">
+            <table class="w-full text-left text-xs text-slate-700">
+              <thead class="sticky top-0 bg-slate-50"><tr><th class="py-2.5 px-4">SKU</th><th class="py-2.5 px-4 text-right">Divergência (R$)</th></tr></thead>
+              <tbody id="tbOfensoresCiclico" class="divide-y divide-slate-100"></tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -274,30 +378,6 @@
                 <tbody id="tbEstoqueDiario" class="divide-y divide-slate-100"></tbody>
               </table>
             </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ABA: CÍCLICO -->
-      <div id="tab-ciclico" class="tab-content hidden space-y-6">
-        <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 border-t-4 border-t-[#001B3D] shadow-sm"><p class="text-xs text-slate-500 font-medium">Valor Contagem</p><h2 id="cicSomaCont" class="text-lg font-extrabold text-[#001B3D] mt-1">R$ 0,00</h2></div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 border-t-4 border-t-emerald-600 shadow-sm"><p class="text-xs text-slate-500 font-medium">Itens 1ª Contagem</p><h2 id="cicItensUnicos" class="text-lg font-extrabold text-emerald-600 mt-1">0</h2></div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 border-t-4 border-t-blue-600 shadow-sm"><p class="text-xs text-slate-500 font-medium">Físico Final (Peças)</p><h2 id="cicFisico" class="text-lg font-extrabold text-blue-700 mt-1">0</h2></div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 border-t-4 border-t-emerald-600 shadow-sm"><p class="text-xs text-slate-500 font-medium">AJUSTE (+) Positivo</p><h2 id="cicAjPos" class="text-lg font-extrabold text-emerald-600 mt-1">R$ 0,00</h2></div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 border-t-4 border-t-[#E30613] shadow-sm"><p class="text-xs text-slate-500 font-medium">AJUSTE (-) Negativo</p><h2 id="cicAjNeg" class="text-lg font-extrabold text-[#E30613] mt-1">R$ 0,00</h2></div>
-        </div>
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col w-full h-[400px]">
-          <h3 class="font-bold text-sm text-[#001B3D] mb-3">Gráfico de Pareto - Tratativas (Causas)</h3>
-          <div class="relative flex-grow w-full"><canvas id="chartTratativas"></canvas></div>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm w-full">
-          <div class="p-4 bg-slate-50 border-b border-slate-200"><h3 class="text-sm font-bold text-[#001B3D]">Top Ofensores</h3></div>
-          <div class="overflow-y-auto max-h-64 custom-scrollbar">
-            <table class="w-full text-left text-xs text-slate-700">
-              <thead class="sticky top-0 bg-slate-50"><tr><th class="py-2.5 px-4">SKU</th><th class="py-2.5 px-4 text-right">Divergência (R$)</th></tr></thead>
-              <tbody id="tbOfensoresCiclico" class="divide-y divide-slate-100"></tbody>
-            </table>
           </div>
         </div>
       </div>
@@ -554,7 +634,6 @@
   </div>
 
   <script>
-    // Configuração padrão dos gráficos para Tema Claro
     Chart.defaults.color = '#475569';
     Chart.defaults.borderColor = '#E2E8F0';
     Chart.defaults.font.family = "'Inter', sans-serif";
@@ -569,7 +648,8 @@
     let chartEstoqueTopInst = null;
 
     const fmtR = v => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
-    const fmtPct = v => `${(v * 100).toFixed(2)}%`;
+    const fmtPct = v => `${(v * 100).toFixed(2).replace('.', ',')}%`;
+    const fmtPct100 = v => `${v.toFixed(2).replace('.', ',')}%`;
     const fmtNum = v => new Intl.NumberFormat('pt-BR').format(v);
 
     const MES_ABREV = {
@@ -621,6 +701,8 @@
     function setupFilters() {
       let allDates = [];
       if (DADOS.ciclico && DADOS.ciclico.daily) allDates = allDates.concat(DADOS.ciclico.daily.map(d => d.data));
+      if (DADOS.ciclico && DADOS.ciclico.locations_daily) allDates = allDates.concat(DADOS.ciclico.locations_daily.map(d => d.data));
+      if (DADOS.ciclico && DADOS.ciclico.retrabalho_daily) allDates = allDates.concat(DADOS.ciclico.retrabalho_daily.map(d => d.data));
       if (DADOS.cortes && DADOS.cortes.daily) allDates = allDates.concat(DADOS.cortes.daily.map(d => d.data));
       if (DADOS.avarias) allDates = allDates.concat(DADOS.avarias.map(d => d.data));
       if (DADOS.repicking && DADOS.repicking.daily) allDates = allDates.concat(DADOS.repicking.daily.map(d => d.data));
@@ -661,7 +743,6 @@
       select.addEventListener('change', renderAll);
     }
 
-    // NOVO PAINEL DE ACURACIDADE (VALOR ABAIXO DO MÊS: VERDE ACIMA / VERMELHO ABAIXO)
     function renderAcuracidade(containerId, dados, subtitulo, accentRed) {
       const container = document.getElementById(containerId);
       if (!dados || dados.length === 0) { container.classList.add('hidden'); return; }
@@ -707,12 +788,8 @@
         } else {
           const res = d.resultado <= 1.2 ? d.resultado * 100 : d.resultado;
           const atingiu = res >= meta;
-          const cardCls = atingiu
-            ? 'border-emerald-200 bg-emerald-50/60'
-            : 'border-rose-200 bg-rose-50/60';
-          const valCls = atingiu
-            ? 'text-emerald-600'
-            : 'text-[#E30613]';
+          const cardCls = atingiu ? 'border-emerald-200 bg-emerald-50/60' : 'border-rose-200 bg-rose-50/60';
+          const valCls = atingiu ? 'text-emerald-600' : 'text-[#E30613]';
 
           html += `
             <div class="rounded-xl border ${cardCls} p-3 flex flex-col items-center justify-center text-center transition-transform hover:scale-[1.02]">
@@ -737,7 +814,6 @@
       // ESTOQUE DIÁRIO
       if (DADOS.estoque_diario) {
         const fEstoque = filterByDate(DADOS.estoque_diario);
-
         document.getElementById('tbEstoqueDiario').innerHTML = [...fEstoque].sort((a, b) => a.data < b.data ? 1 : -1).map(e => `
           <tr class="hover:bg-slate-50">
             <td class="font-mono font-semibold text-[#001B3D]">${e.data.split('-').reverse().join('/')}</td>
@@ -747,7 +823,6 @@
 
         const topN = parseInt(document.getElementById('filtroTopEstoque').value);
         const topData = [...fEstoque].sort((a, b) => b.valor - a.valor).slice(0, topN);
-
         const ctxEstoque = document.getElementById('chartEstoqueTop');
         if (ctxEstoque) {
           if (chartEstoqueTopInst) chartEstoqueTopInst.destroy();
@@ -762,37 +837,143 @@
         }
       }
 
-      // ACURACIDADE
+      // ACURACIDADE (VISÃO GERAL)
       if (DADOS.acuracidade) {
         renderAcuracidade('acuNet', DADOS.acuracidade.net, 'NET', false);
         renderAcuracidade('acuLoc', DADOS.acuracidade.locacao, 'LOCAÇÃO', true);
       }
 
-      // CÍCLICO
-      if (DADOS.ciclico && DADOS.ciclico.daily) {
-        const fCiclico = filterByDate(DADOS.ciclico.daily);
-        let cFisico = 0;
-        fCiclico.forEach(d => { cCont += d.valorContagem; cFisico += d.fisicoFinal; cPos += d.ajustePos; cNeg += d.ajusteNeg; });
+      // CÍCLICO (NOVO LAYOUT COMPLETO)
+      if (DADOS.ciclico) {
+        const fCiclico = filterByDate(DADOS.ciclico.daily || []);
+        let cFisico = 0, cSistema = 0, cPecasDiv = 0, cNetVal = 0;
+        fCiclico.forEach(d => {
+          cCont += d.valorContagem || 0;
+          cFisico += d.fisicoFinal || 0;
+          cSistema += d.sistemaFinal || 0;
+          cPecasDiv += d.pecasDivergentes || 0;
+          cPos += d.ajustePos || 0;
+          cNeg += d.ajusteNeg || 0;
+          cNetVal += (d.ajusteNet !== undefined ? d.ajusteNet : ((d.ajustePos || 0) + (d.ajusteNeg || 0)));
+        });
+
+        const acurPecas = cSistema > 0 ? Math.max(0, (1 - (cPecasDiv / cSistema)) * 100) : 0;
+        const pctNet = cCont > 0 ? (1 + (cNetVal / cCont)) * 100 : 0;
+
         document.getElementById('cicSomaCont').innerText = fmtR(cCont);
-        document.getElementById('cicItensUnicos').innerText = fmtNum(fCiclico.reduce((acc, d) => acc + d.itensUnicos, 0));
-        document.getElementById('cicFisico').innerText = fmtNum(cFisico);
+        document.getElementById('cicFisicoSub').innerText = `${fmtNum(Math.round(cFisico))} peças`;
+        document.getElementById('cicAcurPecas').innerText = fmtPct100(acurPecas);
+        document.getElementById('cicPecasDivSub').innerText = `${fmtNum(Math.round(cPecasDiv))} peças com divergência`;
+        document.getElementById('cicPctNet').innerText = fmtPct100(pctNet);
+        document.getElementById('cicValNetSub').innerText = `Valor NET: ${fmtR(cNetVal)}`;
         document.getElementById('cicAjPos').innerText = fmtR(cPos);
         document.getElementById('cicAjNeg').innerText = fmtR(cNeg);
-        document.getElementById('tbOfensoresCiclico').innerHTML = DADOS.ciclico.offenders.map(o => `<tr class="hover:bg-slate-50"><td class="font-mono text-[#001B3D] font-bold">${o.sku}</td><td class="text-right font-mono font-bold ${o.valorAjuste < 0 ? 'text-[#E30613]' : 'text-emerald-700'}">${fmtR(o.valorAjuste)}</td></tr>`).join('');
 
+        // Locações (Tabela S-X)
+        const fLoc = filterByDate(DADOS.ciclico.locations_daily || []);
+        let totLoc = 0, semErroLoc = 0, errosLoc = 0;
+        const tiposMap = {};
+        fLoc.forEach(d => {
+          totLoc += d.total || 0;
+          semErroLoc += d.semErro || 0;
+          errosLoc += d.erros || 0;
+          if (d.tipos) {
+            Object.keys(d.tipos).forEach(t => {
+              if (!tiposMap[t]) tiposMap[t] = { total: 0, semErro: 0 };
+              tiposMap[t].total += d.tipos[t].total || 0;
+              tiposMap[t].semErro += d.tipos[t].semErro || 0;
+            });
+          }
+        });
+
+        const acurLoc = totLoc > 0 ? (semErroLoc / totLoc) * 100 : 0;
+        document.getElementById('cicAcurLoc').innerText = fmtPct100(acurLoc);
+        document.getElementById('cicLocSub').innerText = `${fmtNum(semErroLoc)} sem erro | ${fmtNum(errosLoc)} divergências`;
+        document.getElementById('cicTotalPosicoes').innerText = fmtNum(totLoc);
+
+        // Renderiza Acuracidade por Tipo de Locação
+        const ordemFixa = ['LN', 'PC', 'PK', 'PD+PR', 'PP'];
+        const tiposOrdenados = [
+          ...ordemFixa.filter(t => tiposMap[t]),
+          ...Object.keys(tiposMap).filter(t => !ordemFixa.includes(t)).sort()
+        ];
+
+        const tiposContainer = document.getElementById('cicTiposContainer');
+        if (tiposOrdenados.length > 0) {
+          tiposContainer.innerHTML = tiposOrdenados.map(t => {
+            const pct = tiposMap[t].total > 0 ? (tiposMap[t].semErro / tiposMap[t].total) * 100 : 0;
+            const isCritico = pct < 80;
+            const barColor = isCritico ? 'bg-[#E30613]' : (pct >= 98 ? 'bg-[#001B3D]' : 'bg-blue-600');
+            const textColor = isCritico ? 'text-[#E30613]' : 'text-[#001B3D]';
+            return `
+              <div>
+                <div class="flex justify-between items-baseline mb-1.5">
+                  <span class="text-xs font-semibold text-slate-700">Tipo ${t}</span>
+                  <span class="text-xs font-extrabold font-mono ${textColor}">${fmtPct100(pct)}</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                  <div class="${barColor} h-2 rounded-full transition-all duration-500" style="width: ${Math.min(100, pct).toFixed(1)}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        } else {
+          tiposContainer.innerHTML = `<p class="text-xs text-slate-400">Sem dados de locação no período.</p>`;
+        }
+
+        // Retrabalho & Erros (2ª Contagem, 3ª Contagem e Erro de Contagem sobre Total de Posições)
+        const fRet = filterByDate(DADOS.ciclico.retrabalho_daily || []);
+        let sumC2 = 0, sumC3 = 0;
+        fRet.forEach(r => { sumC2 += r.cont2 || 0; sumC3 += r.cont3 || 0; });
+
+        const pctC2 = totLoc > 0 ? (sumC2 / totLoc) * 100 : 0;
+        const pctC3 = totLoc > 0 ? (sumC3 / totLoc) * 100 : 0;
+        const pctErros = totLoc > 0 ? (errosLoc / totLoc) * 100 : 0;
+
+        document.getElementById('cicCont2Pct').innerText = fmtPct100(pctC2);
+        document.getElementById('cicCont2Qtd').innerText = `(${fmtNum(sumC2)} contagens)`;
+        document.getElementById('cicCont3Pct').innerText = fmtPct100(pctC3);
+        document.getElementById('cicCont3Qtd').innerText = `(${fmtNum(sumC3)} contagens)`;
+        document.getElementById('cicErroPct').innerText = fmtPct100(pctErros);
+        document.getElementById('cicErroQtd').innerText = `(${fmtNum(errosLoc)} erros)`;
+
+        // Top Ofensores
+        if (DADOS.ciclico.offenders) {
+          document.getElementById('tbOfensoresCiclico').innerHTML = DADOS.ciclico.offenders.map(o => `<tr class="hover:bg-slate-50"><td class="font-mono text-[#001B3D] font-bold">${o.sku}</td><td class="text-right font-mono font-bold ${o.valorAjuste < 0 ? 'text-[#E30613]' : 'text-emerald-700'}">${fmtR(o.valorAjuste)}</td></tr>`).join('');
+        }
+
+        // Gráfico de Pareto (Tratativas)
         if (DADOS.ciclico.tratativas) {
           const st = document.getElementById('startDate').value, en = document.getElementById('endDate').value;
-          const mMap = { 'JANEIRO': 1, 'FEVEREIRO': 2, 'MARÇO': 3, 'ABRIL': 4, 'MAIO': 5, 'JUNHO': 6, 'JULHO': 7, 'AGOSTO': 8, 'SETEMBRO': 9, 'OUTUBRO': 10, 'NOVEMBRO': 11, 'DEZEMBRO': 12 };
+          const mMap = { 'JANEIRO': 1, 'FEVEREIRO': 2, 'MARÇO': 3, 'MARCO': 3, 'ABRIL': 4, 'MAIO': 5, 'JUNHO': 6, 'JULHO': 7, 'AGOSTO': 8, 'SETEMBRO': 9, 'OUTUBRO': 10, 'NOVEMBRO': 11, 'DEZEMBRO': 12 };
           const fTrat = DADOS.ciclico.tratativas.filter(t => { if (!st || !en) return true; const mStr = `2026-${(mMap[t.mes] || 1).toString().padStart(2, '0')}`; return mStr >= st.slice(0, 7) && mStr <= en.slice(0, 7); });
           const gTrat = {}; let tTrat = 0;
           fTrat.forEach(t => { if (!gTrat[t.causa]) gTrat[t.causa] = 0; gTrat[t.causa] += t.qtd; tTrat += t.qtd; });
           const sortC = Object.keys(gTrat).sort((a, b) => gTrat[b] - gTrat[a]);
           const dQ = [], dP = []; let acc = 0;
-          sortC.forEach(c => { dQ.push(gTrat[c]); acc += gTrat[c]; dP.push((acc / tTrat) * 100); });
+          sortC.forEach(c => { dQ.push(gTrat[c]); acc += gTrat[c]; dP.push(tTrat > 0 ? (acc / tTrat) * 100 : 0); });
           const ctx = document.getElementById('chartTratativas');
           if (ctx) {
             if (chartTratativas) chartTratativas.destroy();
-            chartTratativas = new Chart(ctx, { type: 'bar', data: { labels: sortC, datasets: [{ label: '% Acumulada', data: dP, type: 'line', yAxisID: 'yPct', borderColor: '#E30613', backgroundColor: '#E30613', tension: 0.2, fill: false }, { label: 'Causas', data: dQ, yAxisID: 'yQtd', backgroundColor: '#001B3D', borderRadius: 5 }] }, options: { responsive: true, maintainAspectRatio: false, scales: { yQtd: { type: 'linear', position: 'left' }, yPct: { type: 'linear', position: 'right', max: 105, ticks: { callback: v => v + '%' }, grid: { drawOnChartArea: false } }, x: { ticks: { maxRotation: 45, minRotation: 45, font: { size: 10 } }, grid: { display: false } } } } });
+            chartTratativas = new Chart(ctx, {
+              type: 'bar',
+              data: {
+                labels: sortC,
+                datasets: [
+                  { label: '% Acumulada', data: dP, type: 'line', yAxisID: 'yPct', borderColor: '#E30613', backgroundColor: '#E30613', tension: 0.2, fill: false },
+                  { label: 'Causas', data: dQ, yAxisID: 'yQtd', backgroundColor: '#001B3D', borderRadius: 5 }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                  yQtd: { type: 'linear', position: 'left' },
+                  yPct: { type: 'linear', position: 'right', max: 105, ticks: { callback: v => v + '%' }, grid: { drawOnChartArea: false } },
+                  x: { ticks: { maxRotation: 35, minRotation: 25, font: { size: 10 } }, grid: { display: false } }
+                }
+              }
+            });
           }
         }
       }
