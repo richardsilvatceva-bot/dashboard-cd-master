@@ -8,15 +8,20 @@ import base64
 # ==========================================
 # CONFIGURAÇÕES PRINCIPAIS
 # ==========================================
-GITHUB_TOKEN = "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"
-GITHUB_REPO = "richardsilvatceva-bot/dashboard-cd-master" 
-
-# Como o Excel está na mesma pasta, basta o nome do ficheiro
+GITHUB_TOKEN = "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"
+GITHUB_REPO = "richardsilvatceva-bot/dashboard-cd-master"
 CAMINHO_PLANILHA = "Matris.xlsx"
 
 # ==========================================
 # FUNÇÕES AUXILIARES E TRATAMENTO
 # ==========================================
+MESES_MAP = {
+    'JANEIRO': 1, 'FEVEREIRO': 2, 'MARÇO': 3, 'MARCO': 3,
+    'ABRIL': 4, 'MAIO': 5, 'JUNHO': 6, 'JULHO': 7,
+    'AGOSTO': 8, 'SETEMBRO': 9, 'OUTUBRO': 10,
+    'NOVEMBRO': 11, 'DEZEMBRO': 12
+}
+
 def get_col_letter(col_idx):
     result = ""
     col_idx += 1
@@ -36,13 +41,15 @@ def mapear_erros(xls):
                     erros.append({"aba": sheet_name, "celula": f"{get_col_letter(col_idx)}{row_idx + 2}", "erro": str(value).strip().upper()})
     return erros
 
-def formatar_data(row, ano, col_mes='MÊS', col_dia='DIA'):
-    meses = {'JANEIRO': 1, 'FEVEREIRO': 2, 'MARÇO': 3, 'ABRIL': 4, 'MAIO': 5, 'JUNHO': 6, 'JULHO': 7, 'AGOSTO': 8, 'SETEMBRO': 9, 'OUTUBRO': 10, 'NOVEMBRO': 11, 'DEZEMBRO': 12}
-    mes = row.get(col_mes)
-    dia = row.get(col_dia)
-    if pd.isnull(mes) or pd.isnull(dia) or str(dia).strip().lower() == '(vazio)': return None
-    try: return f"{ano}-{meses.get(str(mes).strip().upper(), 1):02d}-{int(float(dia)):02d}"
-    except: return None
+def formatar_data_mes_dia(mes, dia, ano=2026):
+    if pd.isnull(mes) or pd.isnull(dia): return None
+    mes_up = str(mes).strip().upper()
+    dia_str = str(dia).strip().lower()
+    if mes_up not in MESES_MAP or dia_str in ['', '(vazio)', 'nan', 'none']: return None
+    try:
+        return f"{ano}-{MESES_MAP[mes_up]:02d}-{int(float(dia)):02d}"
+    except:
+        return None
 
 def tratar_valor_monetario(val):
     if pd.isnull(val) or val == '(vazio)': return 0.0
@@ -60,7 +67,7 @@ def tratar_valor_monetario(val):
 # ==========================================
 def gerar_json():
     arquivo_excel = CAMINHO_PLANILHA
-    
+
     if not os.path.exists(arquivo_excel):
         print(f"Erro: Arquivo '{arquivo_excel}' não encontrado na pasta atual.")
         return
@@ -68,23 +75,110 @@ def gerar_json():
     print("A analisar dados da planilha local...")
     xls = pd.ExcelFile(arquivo_excel)
     erros_encontrados = mapear_erros(xls)
-    
-    # 1. CÍCLICO
-    df_cic = pd.read_excel(xls, 'Cíclico') if 'Cíclico' in xls.sheet_names else pd.DataFrame()
+
+    # ==========================================
+    # 1. CÍCLICO (TODAS AS 4 TABELAS DINÂMICAS)
+    # ==========================================
     ciclico_dados, offenders, tratativas = [], [], []
-    if not df_cic.empty:
-        df_cic['DATA_STR'] = df_cic.apply(lambda r: formatar_data(r, 2026), axis=1)
-        for data, group in df_cic.dropna(subset=['DATA_STR']).groupby('DATA_STR'):
-            ciclico_dados.append({"data": data, "valorContagem": tratar_valor_monetario(group['Soma de VALOR CONTAGEM'].sum()), "itensUnicos": group['ITEM 1° CONTAGEM'].nunique(), "fisicoFinal": tratar_valor_monetario(group['Soma de FISICO FINAL'].sum()), "ajustePos": tratar_valor_monetario(group[group['Soma de VALOR DO AJUSTE'] > 0]['Soma de VALOR DO AJUSTE'].sum()), "ajusteNeg": tratar_valor_monetario(group[group['Soma de VALOR DO AJUSTE'] < 0]['Soma de VALOR DO AJUSTE'].sum())})
-        of_group = df_cic.groupby('ITEM 1° CONTAGEM').agg({'Soma de VALOR DO AJUSTE': 'sum'}).reset_index()
-        top_of = of_group.assign(abs=of_group['Soma de VALOR DO AJUSTE'].abs()).sort_values('abs', ascending=False).head(50)
-        for _, row in top_of.iterrows(): offenders.append({"sku": str(row['ITEM 1° CONTAGEM']), "valorAjuste": tratar_valor_monetario(row['Soma de VALOR DO AJUSTE'])})
-        try:
-            for _, row in df_cic.iloc[1:, 12:16].dropna(subset=[df_cic.columns[13]]).iterrows():
-                if str(row.iloc[1]).strip() == 'CAUSA' or pd.isna(row.iloc[2]): continue
-                try: tratativas.append({"mes": str(row.iloc[0]).strip().upper(), "causa": str(row.iloc[1]).strip(), "qtd": int(row.iloc[2])})
-                except: pass
-        except: pass
+    ciclico_locations_daily, ciclico_retrabalho_daily = [], []
+    df_cic = pd.DataFrame()
+
+    if 'Cíclico' in xls.sheet_names:
+        df_cic_raw = pd.read_excel(xls, 'Cíclico', header=None)
+
+        # 1A. Tabela Principal (Colunas A-J)
+        if df_cic_raw.shape[1] >= 10:
+            df_cic = df_cic_raw.iloc[1:, 0:10].copy()
+            df_cic.columns = [str(c).strip() for c in df_cic_raw.iloc[0, 0:10].values]
+            df_cic['DATA_STR'] = [formatar_data_mes_dia(m, d, 2026) for m, d in zip(df_cic['MÊS'], df_cic['DIA'])]
+
+            for col in ['Soma de SISTEMA FINAL', 'Soma de FISICO FINAL', 'Soma de VALOR CONTAGEM', 'Soma de VALOR DO AJUSTE', 'Soma de AJUSTE']:
+                if col in df_cic.columns:
+                    df_cic[col] = df_cic[col].apply(tratar_valor_monetario)
+
+            df_cic_valid = df_cic.dropna(subset=['DATA_STR']).copy()
+            for data, group in df_cic_valid.groupby('DATA_STR'):
+                aj_pos = float(group[group['Soma de VALOR DO AJUSTE'] > 0]['Soma de VALOR DO AJUSTE'].sum())
+                aj_neg = float(group[group['Soma de VALOR DO AJUSTE'] < 0]['Soma de VALOR DO AJUSTE'].sum())
+                ciclico_dados.append({
+                    "data": data,
+                    "valorContagem": float(group['Soma de VALOR CONTAGEM'].sum()),
+                    "itensUnicos": int(group['ITEM 1° CONTAGEM'].nunique()),
+                    "sistemaFinal": float(group['Soma de SISTEMA FINAL'].sum()),
+                    "fisicoFinal": float(group['Soma de FISICO FINAL'].sum()),
+                    "pecasDivergentes": float(group['Soma de AJUSTE'].abs().sum()),
+                    "ajustePos": aj_pos,
+                    "ajusteNeg": aj_neg,
+                    "ajusteNet": float(group['Soma de VALOR DO AJUSTE'].sum())
+                })
+
+            of_group = df_cic_valid.groupby('ITEM 1° CONTAGEM').agg({'Soma de VALOR DO AJUSTE': 'sum'}).reset_index()
+            top_of = of_group.assign(abs=of_group['Soma de VALOR DO AJUSTE'].abs()).sort_values('abs', ascending=False).head(50)
+            for _, row in top_of.iterrows():
+                sku_str = str(row['ITEM 1° CONTAGEM']).strip()
+                if sku_str.endswith('.0'): sku_str = sku_str[:-2]
+                offenders.append({"sku": sku_str, "valorAjuste": float(row['Soma de VALOR DO AJUSTE'])})
+
+        # 1B. Tratativas / Pareto (Colunas M-P)
+        if df_cic_raw.shape[1] >= 16:
+            try:
+                for _, row in df_cic_raw.iloc[3:, 12:16].dropna(subset=[13]).iterrows():
+                    causa = str(row.iloc[1]).strip()
+                    if causa.upper() in ['CAUSA', 'NAN', 'NONE', ''] or pd.isna(row.iloc[2]): continue
+                    try:
+                        tratativas.append({
+                            "mes": str(row.iloc[0]).strip().upper(),
+                            "causa": causa,
+                            "qtd": int(float(row.iloc[2]))
+                        })
+                    except:
+                        pass
+            except:
+                pass
+
+        # 1C. Posições / Locações (Colunas S-X)
+        if df_cic_raw.shape[1] >= 24:
+            df_loc = df_cic_raw.iloc[1:, 18:24].copy()
+            df_loc.columns = [str(c).strip() for c in df_cic_raw.iloc[0, 18:24].values]
+            df_loc['DATA_STR'] = [formatar_data_mes_dia(m, d, 2026) for m, d in zip(df_loc['MÊS'], df_loc['DIA'])]
+            df_loc['LOC_CLEAN'] = df_loc['LOCATION'].astype(str).str.strip().str.upper()
+            df_loc = df_loc.dropna(subset=['DATA_STR'])
+            df_loc = df_loc[~df_loc['LOC_CLEAN'].isin(['', 'NAN', 'NONE', '(VAZIO)', 'TOTAL GERAL'])]
+            df_loc['AJUSTE_NUM'] = df_loc['Soma de AJUSTE'].apply(tratar_valor_monetario)
+            df_loc['TIPO'] = df_loc['LOC_CLEAN'].str[:2].apply(lambda x: 'PD+PR' if x in ['PD', 'PR'] else x)
+
+            for data, group in df_loc.groupby('DATA_STR'):
+                total_loc = int(len(group))
+                sem_erro = int((group['AJUSTE_NUM'] == 0).sum())
+                erros = int((group['AJUSTE_NUM'] != 0).sum())
+                tipos_dict = {}
+                for tipo, tg in group.groupby('TIPO'):
+                    tipos_dict[tipo] = {
+                        "total": int(len(tg)),
+                        "semErro": int((tg['AJUSTE_NUM'] == 0).sum())
+                    }
+                ciclico_locations_daily.append({
+                    "data": data,
+                    "total": total_loc,
+                    "semErro": sem_erro,
+                    "erros": erros,
+                    "tipos": tipos_dict
+                })
+
+        # 1D. Retrabalho: 2ª e 3ª Contagem (Colunas AA-AE)
+        if df_cic_raw.shape[1] >= 31:
+            df_ret = df_cic_raw.iloc[1:, 26:31].copy()
+            df_ret['DATA_STR'] = [formatar_data_mes_dia(m, d, 2026) for m, d in zip(df_ret.iloc[:, 0], df_ret.iloc[:, 1])]
+            df_ret = df_ret.dropna(subset=['DATA_STR']).copy()
+            df_ret['C2'] = df_ret.iloc[:, 3].apply(tratar_valor_monetario).astype(int)
+            df_ret['C3'] = df_ret.iloc[:, 4].apply(tratar_valor_monetario).astype(int)
+
+            for data, group in df_ret.groupby('DATA_STR'):
+                ciclico_retrabalho_daily.append({
+                    "data": data,
+                    "cont2": int(group['C2'].sum()),
+                    "cont3": int(group['C3'].sum())
+                })
 
     # 2. NET
     df_net = pd.read_excel(xls, 'NET') if 'NET' in xls.sheet_names else pd.DataFrame()
@@ -97,7 +191,7 @@ def gerar_json():
                 if 'YTD' in str(df_net.iloc[row_idx, col_idx]).upper():
                     ytd_col_idx = col_idx; break
             if ytd_col_idx is not None: break
-            
+
         if ytd_col_idx is not None:
             for r in range(len(df_net)):
                 val_col1 = str(df_net.iloc[r, 1]).strip().upper()
@@ -139,7 +233,7 @@ def gerar_json():
                     plan_skus[d].add(sku)
 
     cont_skus = {}
-    if not df_cic.empty:
+    if not df_cic.empty and 'DATA_STR' in df_cic.columns:
         df_cic_cols = [str(c).upper() for c in df_cic.columns]
         c_item_cic = next((orig for orig, up in zip(df_cic.columns, df_cic_cols) if 'ITEM' in up and ('CONT' in up or '1' in up)), None)
         if not c_item_cic: c_item_cic = next((orig for orig, up in zip(df_cic.columns, df_cic_cols) if 'ITEM' in up or 'SKU' in up or 'MATERIAL' in up), None)
@@ -152,7 +246,7 @@ def gerar_json():
                     if d not in cont_skus: cont_skus[d] = set()
                     cont_skus[d].add(sku)
 
-    aba_cont = next((s for s in xls.sheet_names if 'contagen' in s.lower() or 'contagem' in s.lower() and 'ciclico' not in s.lower()), None)
+    aba_cont = next((s for s in xls.sheet_names if ('contagen' in s.lower() or 'contagem' in s.lower()) and 'ciclico' not in s.lower()), None)
     if aba_cont:
         df_cont = pd.read_excel(xls, aba_cont)
         c_data_cont = next((c for c in df_cont.columns if 'DATA' in str(c).upper()), None)
@@ -258,6 +352,7 @@ def gerar_json():
                 if idx_mc1 != -1:
                     val = str(df_sobras.iloc[r, idx_mc1]).strip()
                     if val.lower() not in ['nan', 'none', '', '(vazio)']: curr_mc = val.upper()
+                prod = ""
                 if idx_prod1 != -1:
                     prod = str(df_sobras.iloc[r, idx_prod1]).strip()
                     if prod.lower() in ['nan', 'none', '', '(vazio)'] or 'TOTAL' in prod.upper(): continue
@@ -288,7 +383,7 @@ def gerar_json():
                 sobras_detalhe.append({"status": info["status"], "produto": prod, "qtd": int(qtd), "valor": val})
 
     # 7. PICLINHA E DIVCIC
-    aba_pic = next((s for s in xls.sheet_names if 'piclinha' in s.lower() or 'divcic' in s.lower() and 'net' not in s.lower()), None)
+    aba_pic = next((s for s in xls.sheet_names if ('piclinha' in s.lower() or 'divcic' in s.lower()) and 'net' not in s.lower()), None)
     df_pic_raw = pd.read_excel(xls, aba_pic, header=None) if aba_pic else pd.DataFrame()
     pic_dados, saldos_divcic, saldos_piclinha, todos_saldos = [], {}, {}, []
     if not df_pic_raw.empty:
@@ -363,7 +458,7 @@ def gerar_json():
             c_mot = next((c for c in df_avarias.columns if 'motivo' in c.lower()), df_avarias.columns[1] if len(df_avarias.columns)>1 else None)
             c_oco = next((c for c in df_avarias.columns if 'ocorrência' in c.lower() or 'ocorrencia' in c.lower()), df_avarias.columns[2] if len(df_avarias.columns)>2 else None)
             c_val = next((c for c in df_avarias.columns if 'soma' in c.lower() or 'r$' in c.lower() or 'valor' in c.lower()), df_avarias.columns[3] if len(df_avarias.columns)>3 else None)
-            
+
             if c_data in df_avarias.columns:
                 df_avarias[c_data] = df_avarias[c_data].ffill()
                 for _, row in df_avarias.iterrows():
@@ -374,7 +469,7 @@ def gerar_json():
                         if dstr != 'NaT': avarias_dados.append({"data": dstr, "motivo": mot.upper(), "ocorrencia": oc.upper() if oc.lower() not in ['nan','none',''] else 'OUTROS', "valor": tratar_valor_monetario(row.get(c_val))})
                     except: pass
 
-    # 9. ACURACIDADE (EMOJIS)
+    # 9. ACURACIDADE
     aba_acuracidade = next((s for s in xls.sheet_names if 'acuraci' in s.lower()), None)
     acuracidade_dados = {"net": [], "locacao": []}
     if aba_acuracidade:
@@ -415,7 +510,7 @@ def gerar_json():
         acuracidade_dados['net'] = extrair_bloco(max(0, col_net if col_net != -1 else 0))
         acuracidade_dados['locacao'] = extrair_bloco(col_loc if col_loc != -1 else 4)
 
-    # 10. ESTOQUE DIÁRIO (NOVO)
+    # 10. ESTOQUE DIÁRIO
     aba_estoque = next((s for s in xls.sheet_names if 'estoque' in s.lower() and 'di' in s.lower()), None)
     estoque_diario_dados = []
     if aba_estoque:
@@ -424,7 +519,7 @@ def gerar_json():
             df_est.columns = [str(c).strip() for c in df_est.columns]
             c_data = next((c for c in df_est.columns if 'data' in c.lower()), None)
             c_val = next((c for c in df_est.columns if 'valor' in c.lower() or 'r$' in c.lower()), None)
-            
+
             if c_data and c_val:
                 df_est[c_data] = pd.to_datetime(df_est[c_data], dayfirst=True, errors='coerce')
                 for _, row in df_est.dropna(subset=[c_data]).iterrows():
@@ -433,14 +528,20 @@ def gerar_json():
                     estoque_diario_dados.append({"data": dstr, "valor": val})
 
     json_final = {
-        "erros": erros_encontrados, 
-        "ciclico": {"daily": ciclico_dados, "offenders": offenders, "tratativas": tratativas},
-        "net": net_dados, "net_ytd": net_ytd, 
+        "erros": erros_encontrados,
+        "ciclico": {
+            "daily": ciclico_dados,
+            "locations_daily": ciclico_locations_daily,
+            "retrabalho_daily": ciclico_retrabalho_daily,
+            "offenders": offenders,
+            "tratativas": tratativas
+        },
+        "net": net_dados, "net_ytd": net_ytd,
         "planejamento": {"daily": plan_dados, "curvas": plan_curvas, "comparativo": daily_comparativo, "divergencias": divergencias},
         "repicking": {"daily": rep_dados, "turnos": rep_turnos},
-        "cortes": {"daily": cortes_dados, "itens": cortes_itens}, 
+        "cortes": {"daily": cortes_dados, "itens": cortes_itens},
         "sobras": sobras_dados,
-        "sobras_cruzamento": cruzamento_sobras, 
+        "sobras_cruzamento": cruzamento_sobras,
         "pic_div": pic_dados,
         "top_saldos": top20_saldos,
         "avarias": avarias_dados,
@@ -450,21 +551,21 @@ def gerar_json():
 
     with open('dados.json', 'w', encoding='utf-8') as f:
         json.dump(json_final, f, ensure_ascii=False, indent=4)
-        
-    print(f"✓ Ficheiro 'dados.json' gerado localmente com as novas atualizações!")
+
+    print("✓ Ficheiro 'dados.json' gerado localmente com os novos dados do Cíclico!")
 
     try:
         print(f"\nA enviar o novo 'dados.json' para o GitHub ({GITHUB_REPO})...")
         with open('dados.json', 'r', encoding='utf-8') as f:
             conteudo = f.read()
-            
+
         url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/dados.json"
         headers = {
-            "Authorization": f"token {GITHUB_TOKEN}", 
-            "Accept": "application/vnd.github.v3+json", 
+            "Authorization": f"token {GITHUB_TOKEN}",
+            "Accept": "application/vnd.github.v3+json",
             "User-Agent": "Python-Upload-Script"
         }
-        
+
         sha = None
         try:
             req_get = urllib.request.Request(url, headers=headers)
@@ -474,15 +575,15 @@ def gerar_json():
             if e.code != 404: raise e
 
         payload = {
-            "message": "Atualização Completa 🚀", 
+            "message": "Atualização Cíclico (Acuracidade, Tipos de Locação e Retrabalho) 🚀",
             "content": base64.b64encode(conteudo.encode('utf-8')).decode('utf-8')
         }
         if sha: payload["sha"] = sha
-        
+
         req_put = urllib.request.Request(url, data=json.dumps(payload).encode('utf-8'), headers=headers, method="PUT")
         with urllib.request.urlopen(req_put) as response:
             print("✅ SUCESSO: O Dashboard online foi atualizado!")
-            
+
     except urllib.error.HTTPError as e:
         print(f"❌ Erro do GitHub: {e.code} - {e.reason}")
     except Exception as e:
