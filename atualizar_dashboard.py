@@ -8,7 +8,7 @@ import base64
 # ==========================================
 # CONFIGURAÇÕES PRINCIPAIS
 # ==========================================
-GITHUB_TOKEN = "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"
+GITHUB_TOKEN = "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"
 GITHUB_REPO = "richardsilvatceva-bot/dashboard-cd-master"
 CAMINHO_PLANILHA = "Matris.xlsx"
 
